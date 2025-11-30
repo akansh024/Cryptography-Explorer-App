@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cipher Matrix</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background: #000;
+            color: #0f0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Matrix rain effect */
+        #matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 2px solid #0f0;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.1), transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #0f0, 0 0 20px #0f0;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #0f0, 0 0 20px #0f0; }
+            to { text-shadow: 0 0 20px #0f0, 0 0 30px #0f0, 0 0 40px #0f0; }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .cyber-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .cyber-card {
+            background: rgba(0, 20, 0, 0.7);
+            border: 1px solid #0f0;
+            border-radius: 0;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+        }
+
+        .cyber-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.4);
+        }
+
+        .cyber-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #0f0;
+            animation: borderGlow 2s infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { box-shadow: 0 0 5px #0f0; }
+            50% { box-shadow: 0 0 20px #0f0; }
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #0f0;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-title i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .cyber-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #0f0;
+        }
+
+        .cyber-input, .cyber-textarea, .cyber-select {
+            width: 100%;
+            background: rgba(0, 10, 0, 0.8);
+            border: 1px solid #0a0;
+            color: #0f0;
+            padding: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .cyber-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .cyber-input:focus, .cyber-textarea:focus, .cyber-select:focus {
+            outline: none;
+            border-color: #0f0;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .cyber-btn {
+            flex: 1;
+            background: transparent;
+            border: 1px solid #0f0;
+            color: #0f0;
+            padding: 12px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .cyber-btn:hover::before {
+            left: 100%;
+        }
+
+        .cyber-btn:hover {
+            background: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .cyber-btn.primary {
+            background: rgba(0, 255, 0, 0.1);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 15, 0, 0.7);
+            border: 1px solid #0a0;
+            min-height: 60px;
+            font-size: 1rem;
+            position: relative;
+        }
+
+        .result::before {
+            content: 'RESULT:';
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            background: #000;
+            padding: 0 5px;
+            font-size: 0.8rem;
+            color: #0f0;
+        }
+
+        .attack-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .attack-item {
+            padding: 15px;
+            background: rgba(0, 15, 0, 0.5);
+            border: 1px solid #0a0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .attack-item:hover {
+            background: rgba(0, 20, 0, 0.7);
+            border-color: #0f0;
+        }
+
+        .visualization {
+            height: 200px;
+            background: rgba(0, 10, 0, 0.5);
+            border: 1px solid #0a0;
+            margin-top: 20px;
+            display: flex;
+            align-items: flex-end;
+            padding: 10px;
+            position: relative;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #0a0, #0f0);
+            margin: 0 2px;
+            transition: height 0.5s;
+            position: relative;
+        }
+
+        .bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent, rgba(0, 255, 0, 0.3));
+        }
+
+        .terminal {
+            background: rgba(0, 10, 0, 0.8);
+            border: 1px solid #0f0;
+            padding: 20px;
+            margin-top: 40px;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .terminal::before {
+            content: 'SYSTEM TERMINAL';
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            background: #000;
+            padding: 0 5px;
+            font-size: 0.8rem;
+            color: #0f0;
+        }
+
+        .terminal-output {
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #0a0;
+            padding-bottom: 10px;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+            animation: type 0.1s;
+        }
+
+        @keyframes type {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .prompt {
+            color: #0f0;
+        }
+
+        .blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid #0a0;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .cyber-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Rain Background -->
+    <canvas id="matrix"></canvas>
+
+    <div class="container">
+        <header>
+            <h1>Cipher Matrix</h1>
+            <p class="subtitle">Decode the secrets of classical cryptography in a cyberpunk world</p>
+        </header>
+
+        <div class="cyber-grid">
+            <!-- Caesar Cipher Card -->
+            <div class="cyber-card">
+                <h3 class="card-title"><i class="fas fa-exchange-alt"></i> CAESAR SHIFT</h3>
+                <div class="input-group">
+                    <label class="cyber-label">Input Text</label>
+                    <textarea class="cyber-textarea" id="caesar-text">The quick brown fox jumps over the lazy dog</textarea>
+                </div>
+                <div class="input-group">
+                    <label class="cyber-label">Shift Value</label>
+                    <input type="number" class="cyber-input" id="caesar-shift" min="1" max="25" value="3">
+                </div>
+                <div class="btn-group">
+                    <button class="cyber-btn primary" id="caesar-encrypt">ENCRYPT</button>
+                    <button class="cyber-btn" id="caesar-decrypt">DECRYPT</button>
+                </div>
+                <div class="result" id="caesar-result"></div>
+            </div>
+
+            <!-- Vigenère Cipher Card -->
+            <div class="cyber-card">
+                <h3 class="card-title"><i class="fas fa-key"></i> VIGENÈRE CIPHER</h3>
+                <div class="input-group">
+                    <label class="cyber-label">Input Text</label>
+                    <textarea class="cyber-textarea" id="vigenere-text">Attack at dawn</textarea>
+                </div>
+                <div class="input-group">
+                    <label class="cyber-label">Cipher Key</label>
+                    <input type="text" class="cyber-input" id="vigenere-key" value="KEY">
+                </div>
+                <div class="btn-group">
+                    <button class="cyber-btn primary" id="vigenere-encrypt">ENCRYPT</button>
+                    <button class="cyber-btn" id="vigenere-decrypt">DECRYPT</button>
+                </div>
+                <div class="result" id="vigenere-result"></div>
+            </div>
+
+            <!-- Substitution Cipher Card -->
+            <div class="cyber-card">
+                <h3 class="card-title"><i class="fas fa-random"></i> SUBSTITUTION</h3>
+                <div class="input-group">
+                    <label class="cyber-label">Input Text</label>
+                    <textarea class="cyber-textarea" id="substitution-text">Hello world</textarea>
+                </div>
+                <div class="input-group">
+                    <label class="cyber-label">Cipher Alphabet</label>
+                    <input type="text" class="cyber-input" id="substitution-key" value="ZYXWVUTSRQPONMLKJIHGFEDCBA">
+                </div>
+                <div class="btn-group">
+                    <button class="cyber-btn primary" id="substitution-encrypt">ENCRYPT</button>
+                    <button class="cyber-btn" id="substitution-decrypt">DECRYPT</button>
+                </div>
+                <div class="result" id="substitution-result"></div>
+            </div>
+
+            <!-- Attack Simulations Card -->
+            <div class="cyber-card">
+                <h3 class="card-title"><i class="fas fa-bug"></i> CIPHER ATTACKS</h3>
+                <div class="input-group">
+                    <label class="cyber-label">Ciphertext to Attack</label>
+                    <textarea class="cyber-textarea" id="attack-text">Wkh txlfn eurzq ira mxpsv ryhu wkh odcb grj</textarea>
+                </div>
+                <div class="input-group">
+                    <label class="cyber-label">Attack Type</label>
+                    <select class="cyber-select" id="attack-type">
+                        <option value="brute">Brute Force (Caesar)</option>
+                        <option value="frequency">Frequency Analysis</option>
+                    </select>
+                </div>
+                <button class="cyber-btn primary" id="run-attack">EXECUTE ATTACK</button>
+                <div class="result" id="attack-result"></div>
+            </div>
+        </div>
+
+        <!-- Terminal Output -->
+        <div class="terminal">
+            <div class="terminal-output" id="terminal-output">
+                <div class="terminal-line"><span class="prompt">cipher-matrix></span> System initialized</div>
+                <div class="terminal-line"><span class="prompt">cipher-matrix></span> Ready for cryptographic operations</div>
+                <div class="terminal-line"><span class="prompt">cipher-matrix></span> Select a cipher to begin</div>
+            </div>
+            <div>
+                <span class="prompt">cipher-matrix></span> <span id="cursor" class="blink">_</span>
+            </div>
+        </div>
+
+        <footer>
+            <p>Cipher Matrix &copy; 2023 | Decrypting the digital frontier</p>
+        </footer>
+    </div>
+
+    <script>
+        // Matrix Rain Effect
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%\"'#&_(),.;:?!\\|{}<>[]^~";
+        const charArray = chars.split("");
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+        
+        for(let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+        
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.04)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = "#0f0";
+            ctx.font = fontSize + "px monospace";
+            
+            for(let i = 0; i < drops.length; i++) {
+                const text = charArray[Math.floor(Math.random() * charArray.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                
+                drops[i]++;
+            }
+        }
+        
+        setInterval(drawMatrix, 35);
+        
+        // Terminal output function
+        function terminalLog(message) {
+            const terminal = document.getElementById('terminal-output');
+            const newLine = document.createElement('div');
+            newLine.className = 'terminal-line';
+            newLine.innerHTML = `<span class="prompt">cipher-matrix></span> ${message}`;
+            terminal.appendChild(newLine);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // Caesar Cipher Implementation
+        document.getElementById('caesar-encrypt').addEventListener('click', function() {
+            const text = document.getElementById('caesar-text').value.toUpperCase();
+            const shift = parseInt(document.getElementById('caesar-shift').value);
+            const result = caesarCipher(text, shift);
+            document.getElementById('caesar-result').textContent = result;
+            terminalLog(`Caesar cipher applied with shift ${shift}`);
+        });
+
+        document.getElementById('caesar-decrypt').addEventListener('click', function() {
+            const text = document.getElementById('caesar-text').value.toUpperCase();
+            const shift = parseInt(document.getElementById('caesar-shift').value);
+            const result = caesarCipher(text, 26 - shift);
+            document.getElementById('caesar-result').textContent = result;
+            terminalLog(`Caesar cipher decrypted with shift ${26 - shift}`);
+        });
+
+        function caesarCipher(text, shift) {
+            return text.split('').map(char => {
+                if (char >= 'A' && char <= 'Z') {
+                    const code = char.charCodeAt(0) - 65;
+                    return String.fromCharCode((code + shift) % 26 + 65);
+                }
+                return char;
+            }).join('');
+        }
+
+        // Vigenère Cipher Implementation
+        document.getElementById('vigenere-encrypt').addEventListener('click', function() {
+            const text = document.getElementById('vigenere-text').value.toUpperCase();
+            const key = document.getElementById('vigenere-key').value.toUpperCase();
+            const result = vigenereCipher(text, key, true);
+            document.getElementById('vigenere-result').textContent = result;
+            terminalLog(`Vigenère cipher applied with key "${key}"`);
+        });
+
+        document.getElementById('vigenere-decrypt').addEventListener('click', function() {
+            const text = document.getElementById('vigenere-text').value.toUpperCase();
+            const key = document.getElementById('vigenere-key').value.toUpperCase();
+            const result = vigenereCipher(text, key, false);
+            document.getElementById('vigenere-result').textContent = result;
+            terminalLog(`Vigenère cipher decrypted with key "${key}"`);
+        });
+
+        function vigenereCipher(text, key, encrypt) {
+            let result = '';
+            let keyIndex = 0;
+            
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                
+                if (char >= 'A' && char <= 'Z') {
+                    const textCode = char.charCodeAt(0) - 65;
+                    const keyCode = key[keyIndex % key.length].charCodeAt(0) - 65;
+                    
+                    let newCode;
+                    if (encrypt) {
+                        newCode = (textCode + keyCode) % 26;
+                    } else {
+                        newCode = (textCode - keyCode + 26) % 26;
+                    }
+                    
+                    result += String.fromCharCode(newCode + 65);
+                    keyIndex++;
+                } else {
+                    result += char;
+                }
+            }
+            
+            return result;
+        }
+
+        // Substitution Cipher Implementation
+        document.getElementById('substitution-encrypt').addEventListener('click', function() {
+            const text = document.getElementById('substitution-text').value.toUpperCase();
+            const key = document.getElementById('substitution-key').value.toUpperCase();
+            const result = substitutionCipher(text, key, true);
+            document.getElementById('substitution-result').textContent = result;
+            terminalLog(`Substitution cipher applied`);
+        });
+
+        document.getElementById('substitution-decrypt').addEventListener('click', function() {
+            const text = document.getElementById('substitution-text').value.toUpperCase();
+            const key = document.getElementById('substitution-key').value.toUpperCase();
+            const result = substitutionCipher(text, key, false);
+            document.getElementById('substitution-result').textContent = result;
+            terminalLog(`Substitution cipher decrypted`);
+        });
+
+        function substitutionCipher(text, key, encrypt) {
+            const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            
+            if (key.length !== 26 || new Set(key).size !== 26) {
+                return 'Error: Key must contain 26 unique letters';
+            }
+            
+            let result = '';
+            
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                
+                if (char >= 'A' && char <= 'Z') {
+                    if (encrypt) {
+                        const index = alphabet.indexOf(char);
+                        result += key[index];
+                    } else {
+                        const index = key.indexOf(char);
+                        result += alphabet[index];
+                    }
+                } else {
+                    result += char;
+                }
+            }
+            
+            return result;
+        }
+
+        // Attack Implementation
+        document.getElementById('run-attack').addEventListener('click', function() {
+            const text = document.getElementById('attack-text').value.toUpperCase();
+            const attackType = document.getElementById('attack-type').value;
+            let result = '';
+            
+            if (attackType === 'brute') {
+                result = '<strong>Brute Force Results:</strong><br>';
+                for (let shift = 1; shift <= 25; shift++) {
+                    const decrypted = caesarCipher(text, 26 - shift);
+                    result += `Shift ${shift}: ${decrypted}<br>`;
+                }
+                terminalLog(`Brute force attack executed on ciphertext`);
+            } else if (attackType === 'frequency') {
+                const freq = {};
+                let totalLetters = 0;
+                
+                for (let i = 0; i < text.length; i++) {
+                    const char = text[i];
+                    if (char >= 'A' && char <= 'Z') {
+                        freq[char] = (freq[char] || 0) + 1;
+                        totalLetters++;
+                    }
+                }
+                
+                result = '<strong>Frequency Analysis:</strong><br>';
+                for (let char in freq) {
+                    const percentage = ((freq[char] / totalLetters) * 100).toFixed(2);
+                    result += `${char}: ${freq[char]} (${percentage}%)<br>`;
+                }
+                terminalLog(`Frequency analysis executed on ciphertext`);
+            }
+            
+            document.getElementById('attack-result').innerHTML = result;
+        });
+
+        // Initialize with some terminal messages
+        setTimeout(() => {
+            terminalLog("Cipher systems online");
+            terminalLog("All cryptographic modules loaded");
+        }, 1000);
+        
+        setTimeout(() => {
+            terminalLog("Ready for user interaction");
+        }, 2000);
+    </script>
+</body>
+</html>
